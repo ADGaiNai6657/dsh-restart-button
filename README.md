@@ -43,7 +43,7 @@ DSH 桌面端没有「重启」入口。插件管理器装完新插件只会提�
 
 ```bash
 # 1) 把本仓库放到一个固定位置（示例）
-git clone <本仓库地址> ~/dsh-plugins/dsh-restart-button
+git clone https://github.com/ADGaiNai6657/dsh-restart-button ~/dsh-plugins/dsh-restart-button
 
 # 2) 在 profile 里登记依赖（link: 指向仓库目录）
 #    ~/.dsh/profiles/desktop/package.json
