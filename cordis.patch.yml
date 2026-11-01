@@ -1,0 +1,8 @@
+# dsh-restart-button —— DSH bundle patch
+#
+# 挂载声明：把宿主侧插件插入 desktop profile 的配置树。
+# 安装后需要重启一次 DSH 才会生效（之后就可以点按钮重启了）。
+
+- insert:
+    - id: dsh-restart-button
+      name: dsh-restart-button
