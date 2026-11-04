@@ -29,8 +29,9 @@
 
 要求 DSH ≥ 0.2.1（在 `0.2.1-rc.5` 上开发）。
 
-键盘快捷键与平台无关：同一份 DOM 键盘实现，Windows / macOS / Linux 行为一致
-（小键盘 `NumpadEnter`、老引擎的 `"Spacebar"`、`keyCode` 回退、输入法组字都已处理）。
+唤起快捷键按平台走：macOS 是 `⌥⌘R`（Option+Command+R），Windows / Linux 是 `Ctrl+Alt+R`；
+按下后进入同一套确认流程。其余判键（`NumpadEnter`、老引擎的 `"Spacebar"`、`keyCode` 回退、
+输入法组字）与平台无关，一份实现三端通用。
 
 ## 为什么需要它
 
@@ -79,19 +80,21 @@ ln -s <仓库绝对路径> ~/.dsh/profiles/desktop/node_modules/dsh-restart-butt
 
 ### 键盘
 
-确认框弹出后：
+| 动作 | macOS | Windows / Linux |
+|---|---|---|
+| 唤起确认框 | `⌥⌘R`（Option+Command+R） | `Ctrl+Alt+R` |
+| 立即重启 | `Enter`（含小键盘回车） | `Enter`（含小键盘回车） |
+| 取消 | `空格` | `空格` |
 
-| 按键 | 动作 |
-|---|---|
-| `Enter`（含小键盘回车） | 立即重启 |
-| `空格` | 取消 |
-
-- 两个键都在 window 的捕获阶段截获并 `preventDefault()`，所以不会和页面自己的 Enter / 空格快捷键冲突，
-  也不会因为焦点停在「取消」按钮上而误触发它（按钮的原生激活已经被拦掉）。
-- 输入法组字中（`isComposing` / `keyCode 229`）不响应；焦点在输入框、文本域、下拉框或可编辑区域里时也不响应。
-- 按住不放只算一次（`repeat` 事件被吞掉）；重启进行中两个键都失效。
-- 判键依次看 `event.key` → `event.code` → 老式 `event.keyCode`，因此 Windows（`NumpadEnter`、
-  `"Spacebar"`）与 macOS 上的行为一致。
+- 唤起键是**页面级快捷键**，不是系统级全局热键：DSH 窗口有焦点时生效，窗口在后台不响应
+  （插件跑在渲染进程里，没有往主进程注册全局热键的通道）。
+- 唤起键在任意焦点下都能用，包括光标停在聊天输入框里的时候；输入法组字中（`isComposing` /
+  `keyCode 229`）不响应，Windows 的 AltGr（`AltGraph` 修饰键）也不会被误判成 `Ctrl+Alt`。
+- 确认框里的两个键在 window 捕获阶段截获并 `preventDefault()`，不会和页面自己的 Enter / 空格
+  快捷键冲突，也不会因为焦点停在「取消」按钮上而误触发它（按钮的原生激活已经被拦掉）。
+- 判键依次看 `event.key` → `event.code` → 老式 `event.keyCode`：macOS 上 Option+R 报的是
+  `key: "®"`，靠 `code: "KeyR"` 命中；Windows 的 `NumpadEnter`、`"Spacebar"` 也都覆盖。
+- 按住不放只算一次（`repeat` 事件被吞掉）；重启进行中所有按键都失效。
 
 ## 卸载
 
@@ -128,9 +131,9 @@ DSH 桌面端的进程结构是「Electron 主进程 → DSH Host 子进程」�
 npm test        # 依次跑 tests/client、tests/host、tests/relaunch 三个测试
 ```
 
-测试不需要启动 DSH：客户端半区用假模块表 + 假 React 渲染，并把键盘映射（Enter/空格的各平台写法、
-输入法、输入框、长按重复）与 window 绑定/解绑单独驱动一遍；宿主半区直接驱动路由，
-重启助手用两个替身进程做端到端模拟（约 2 秒）。
+测试不需要启动 DSH：客户端半区用假模块表 + 假 React 渲染，并把唤起快捷键、键盘映射
+（Enter/空格的各平台写法、输入法、AltGr、长按重复）与 window 绑定/解绑单独驱动一遍；
+宿主半区直接驱动路由，重启助手用两个替身进程做端到端模拟（约 2 秒）。
 
 改完仓库里的文件后，因为安装方式是 `link:`，刷新页面 + 重启一次即生效。
 
