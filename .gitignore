@@ -1,4 +1,38 @@
+# Dependencies
 node_modules/
+
+# Logs and local run artifacts
 *.log
+npm-debug.log*
+pnpm-debug.log*
+coverage/
+*.tmp
+
+# macOS
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
 Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Editors
+.idea/
+.vscode/
+*.swp
+
+# Secrets — this repo must never carry credentials, tokens or local paths
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.*
+secrets.*

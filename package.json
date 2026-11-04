@@ -1,8 +1,8 @@
 {
   "name": "dsh-restart-button",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "DSH 桌面端：在左侧边栏底部菜单加一个「重启 DSH」按钮",
+  "description": "DSH 桌面端：在左侧边栏底部菜单加一个「重启 DSH」按钮（确认框 Enter 确认、空格取消）",
   "type": "module",
   "main": "lib/index.js",
   "scripts": {

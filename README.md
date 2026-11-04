@@ -1,6 +1,6 @@
 # dsh-restart-button
 
-给 **DeepSeek Harness（DSH）桌面客户端** 的左侧边栏加一个「重启 DSH」按钮：点一下 → 确认 → 客户端自动退出并重新启动。
+给 **DeepSeek Harness（DSH）桌面客户端** 的左侧边栏加一个「重启 DSH」按钮：点一下 → 确认 → 客户端自动退出并重新启动。确认框支持键盘：**Enter 确认，空格取消**。
 
 ```
 ┌────────────────────────────┐
@@ -28,6 +28,9 @@
 | `dsh web`（终端里启动的网页版） | **不支持自动重启**，按钮会提示手动重启 |
 
 要求 DSH ≥ 0.2.1（在 `0.2.1-rc.5` 上开发）。
+
+键盘快捷键与平台无关：同一份 DOM 键盘实现，Windows / macOS / Linux 行为一致
+（小键盘 `NumpadEnter`、老引擎的 `"Spacebar"`、`keyCode` 回退、输入法组字都已处理）。
 
 ## 为什么需要它
 
@@ -74,6 +77,22 @@ ln -s <仓库绝对路径> ~/.dsh/profiles/desktop/node_modules/dsh-restart-butt
 点击侧边栏底部的「重启 DSH」→ 弹出确认框（提示会中断正在运行的任务）→「立即重启」。
 客户端会关闭并自动重新打开；从点击到新窗口出现通常 3–8 秒。
 
+### 键盘
+
+确认框弹出后：
+
+| 按键 | 动作 |
+|---|---|
+| `Enter`（含小键盘回车） | 立即重启 |
+| `空格` | 取消 |
+
+- 两个键都在 window 的捕获阶段截获并 `preventDefault()`，所以不会和页面自己的 Enter / 空格快捷键冲突，
+  也不会因为焦点停在「取消」按钮上而误触发它（按钮的原生激活已经被拦掉）。
+- 输入法组字中（`isComposing` / `keyCode 229`）不响应；焦点在输入框、文本域、下拉框或可编辑区域里时也不响应。
+- 按住不放只算一次（`repeat` 事件被吞掉）；重启进行中两个键都失效。
+- 判键依次看 `event.key` → `event.code` → 老式 `event.keyCode`，因此 Windows（`NumpadEnter`、
+  `"Spacebar"`）与 macOS 上的行为一致。
+
 ## 卸载
 
 1. 删掉 `node_modules/dsh-restart-button` 链接；
@@ -109,7 +128,8 @@ DSH 桌面端的进程结构是「Electron 主进程 → DSH Host 子进程」�
 npm test        # 依次跑 tests/client、tests/host、tests/relaunch 三个测试
 ```
 
-测试不需要启动 DSH：客户端半区用假模块表 + 假 React 渲染，宿主半区直接驱动路由，
+测试不需要启动 DSH：客户端半区用假模块表 + 假 React 渲染，并把键盘映射（Enter/空格的各平台写法、
+输入法、输入框、长按重复）与 window 绑定/解绑单独驱动一遍；宿主半区直接驱动路由，
 重启助手用两个替身进程做端到端模拟（约 2 秒）。
 
 改完仓库里的文件后，因为安装方式是 `link:`，刷新页面 + 重启一次即生效。
